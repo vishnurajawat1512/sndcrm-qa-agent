@@ -1,0 +1,41 @@
+{
+  "title": "Send A Lead",
+  "headings": [
+    "Timesheet Management"
+  ],
+  "labels": [
+    "Actions",
+    "Clock In",
+    "Clock Out",
+    "Cost",
+    "Duration",
+    "Employee",
+    "Rate",
+    "Status"
+  ],
+  "buttons": [
+    "All employees",
+    "Clock In",
+    "Clock Out",
+    "Cost",
+    "Duration",
+    "Employee",
+    "Entries",
+    "Go to first page",
+    "Go to last page",
+    "Go to next page",
+    "Go to previous page",
+    "Manual Entry",
+    "Pending Active",
+    "Pick range",
+    "Rate",
+    "Rates",
+    "Reports",
+    "Status"
+  ],
+  "links": [],
+  "placeholders": [
+    "Notes, employee…"
+  ],
+  "images": []
+}

@@ -1,0 +1,38 @@
+{
+  "name": "sndcrm-qa-agent",
+  "version": "1.0.0",
+  "description": "Playwright + Cucumber + MCP agent framework for SND CRM functional regression (UI + API)",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:smoke": "cucumber-js --profile smoke",
+    "test:ui": "cucumber-js --profile ui",
+    "test:api": "cucumber-js --profile api",
+    "test:regression": "cucumber-js --profile regression",
+    "test:integrity": "cucumber-js --profile integrity",
+    "test:headed": "HEADLESS=false cucumber-js",
+    "baseline:update": "UPDATE_BASELINE=true cucumber-js --profile integrity",
+    "mcp": "tsx src/mcp/server.ts",
+    "agent:inspect": "tsx scripts/inspect.ts",
+    "memory:report": "tsx scripts/memoryReport.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@faker-js/faker": "^10.6.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^26.6.6",
+    "@types/pixelmatch": "^5.2.6",
+    "@types/pngjs": "^6.0.5",
+    "dotenv": "^18.0.9",
+    "pixelmatch": "^8.0.0",
+    "playwright": "^1.64.1",
+    "pngjs": "^7.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "5.9",
+    "zod": "^4.6.7"
+  },
+  "private": true
+}

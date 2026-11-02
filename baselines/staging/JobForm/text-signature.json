@@ -1,0 +1,59 @@
+{
+  "title": "Send A Lead",
+  "headings": [
+    "Create New Job"
+  ],
+  "labels": [
+    "Address *",
+    "Alternate Phone Code",
+    "Alternate Phone Number",
+    "Assign Team Member*",
+    "City *",
+    "Company Name",
+    "Country *",
+    "Email",
+    "End Date *",
+    "End Time *",
+    "First Name *",
+    "Job Description",
+    "Job Source*",
+    "Job Type*",
+    "Last Name",
+    "Phone Code *",
+    "Phone Number *",
+    "Postal Code *",
+    "Region *",
+    "Service Location*",
+    "Start Date *",
+    "Start Time *",
+    "Unit"
+  ],
+  "buttons": [
+    "Add Tags",
+    "Create Job",
+    "Select date"
+  ],
+  "links": [],
+  "placeholders": [
+    "Alternate Phone",
+    "City",
+    "Company Name",
+    "Country (auto-filled)",
+    "Email",
+    "Enter full address (e.g., 123 Main St, Apt 4B, New York, NY 10001)",
+    "Enter postal code",
+    "Enter postal code above to filter service areas...",
+    "First Name",
+    "Job Description",
+    "Last Name",
+    "Phone",
+    "Please select a job type first...",
+    "Region (auto-filled)",
+    "Search and select job source...",
+    "Search and select job type...",
+    "Select a date...",
+    "Type client name, company, or email to search...",
+    "Unit (auto-filled)"
+  ],
+  "images": []
+}

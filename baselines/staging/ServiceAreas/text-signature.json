@@ -1,0 +1,33 @@
+{
+  "title": "Send A Lead",
+  "headings": [
+    "Service Areas"
+  ],
+  "labels": [
+    "Actions",
+    "Created At",
+    "Enabled",
+    "Name",
+    "Service Location",
+    "Zipcodes"
+  ],
+  "buttons": [
+    "Add Service Area",
+    "All",
+    "Created At",
+    "Enabled",
+    "Export CSV",
+    "Fields",
+    "Go to first page",
+    "Go to last page",
+    "Go to next page",
+    "Go to previous page",
+    "Name",
+    "Service Location"
+  ],
+  "links": [],
+  "placeholders": [
+    "Search..."
+  ],
+  "images": []
+}

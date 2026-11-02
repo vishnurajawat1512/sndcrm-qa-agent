@@ -1,0 +1,28 @@
+{
+  "title": "Send A Lead",
+  "headings": [
+    "Add New Service Area",
+    "Advanced Area Select",
+    "Choose color",
+    "Service Address",
+    "Zip Codes in Service Area"
+  ],
+  "labels": [
+    "Name *",
+    "Search By Zipcode *",
+    "Timezone *"
+  ],
+  "buttons": [
+    "Clear All Polygons",
+    "Create Service Area",
+    "Draw Polygon",
+    "Extract Zip Codes",
+    "Select timezone"
+  ],
+  "links": [],
+  "placeholders": [
+    "Name",
+    "Search for a city or zip code"
+  ],
+  "images": []
+}

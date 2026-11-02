@@ -1,0 +1,46 @@
+{
+  "title": "Send A Lead",
+  "headings": [
+    "Add New Client"
+  ],
+  "labels": [
+    "Address *",
+    "City *",
+    "Company Name",
+    "Country *",
+    "Country Code",
+    "Country Code *",
+    "Email",
+    "First Name *",
+    "Last Name",
+    "Phone Number *",
+    "Postal Code *",
+    "Region *",
+    "Secondary Phone",
+    "Service Location*",
+    "Unit"
+  ],
+  "buttons": [
+    "Save Client",
+    "Select Ad Source",
+    "Yes"
+  ],
+  "links": [],
+  "placeholders": [
+    "+1",
+    "City",
+    "Company Name",
+    "Country (auto-filled)",
+    "Email",
+    "Enter full address (e.g., 123 Main St, Apt 4B, New York, NY 10001)",
+    "Enter postal code",
+    "First Name",
+    "Last Name",
+    "Phone Number",
+    "Region (auto-filled)",
+    "Search and select service location...",
+    "Secondary Phone",
+    "Unit (auto-filled)"
+  ],
+  "images": []
+}

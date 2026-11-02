@@ -1,0 +1,8 @@
+node_modules/
+dist/
+reports/
+.auth/
+.env
+memory/*.json
+!memory/.gitkeep
+test-results/

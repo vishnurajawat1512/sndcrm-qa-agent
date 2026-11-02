@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "sndcrm-qa": {
+      "command": "npx",
+      "args": ["tsx", "src/mcp/server.ts"],
+      "env": {}
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.41", "--isolated"]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Send A Lead",
+  "headings": [
+    "Scheduling"
+  ],
+  "labels": [
+    "Job Status",
+    "Job Type",
+    "Service Area",
+    "Technician"
+  ],
+  "buttons": [
+    "All Job Types",
+    "All Service Areas",
+    "All Statuses",
+    "All Technicians",
+    "Clear all",
+    "Day",
+    "Month",
+    "Today",
+    "Week"
+  ],
+  "links": [],
+  "placeholders": [],
+  "images": []
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Send A Lead",
+  "headings": [
+    "Login"
+  ],
+  "labels": [],
+  "buttons": [
+    "Continue With Google",
+    "Login"
+  ],
+  "links": [],
+  "placeholders": [
+    "Email Address",
+    "Password"
+  ],
+  "images": [
+    {
+      "alt": "Google logo",
+      "src": "https://storage.googleapis.com/a1aa/image/f7447f0b-fa6a-40ff-32e7-b2b13132eb79.jpg"
+    }
+  ]
+}
