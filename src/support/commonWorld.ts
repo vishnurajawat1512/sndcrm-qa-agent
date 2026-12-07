@@ -1,6 +1,6 @@
 import { setWorldConstructor, World, type IWorldOptions } from '@cucumber/cucumber';
 import type { Browser, BrowserContext, Page } from 'playwright';
-import { ENV, type Role } from '../../config/env';
+import { ENV, type IsolationTenantKey, type Role } from '../../config/env';
 import { ApiClient } from '../api/apiClient';
 import { SndApi } from '../api/sndApi';
 import { BaselineStore } from '../core/baselineStore';
@@ -11,6 +11,7 @@ import { UiIntegrity } from '../core/uiIntegrity';
 import type { BasePage, PageContext } from '../pages/BasePage';
 import { PAGES, pageKey, type PageKey, type PageMap } from '../pages';
 import * as constants from './constants';
+import { evidenceEnabled, VIDEO_SIZE, type EvidenceRecorder } from './evidence';
 import type { ClientData, JobData, ServiceAreaData, TeamMemberData } from './payloadBuilder';
 import { PayloadBuilder } from './payloadBuilder';
 import * as utils from './utils';
@@ -27,6 +28,34 @@ export interface Created {
   userIds: string[];
   /** userId → original settings, restored after the scenario. */
   userSnapshots: Map<string, Record<string, unknown>>;
+  tenantResources: { type: 'serviceArea' | 'client' | 'job' | 'user' | 'callerListEntry' | 'payment' | 'department'; id: string; franchiseeId: string }[];
+}
+
+export interface IsolationTenantData {
+  key: IsolationTenantKey;
+  id: string;
+  name: string;
+  role: Role;
+  serviceArea?: ServiceAreaData & { id?: string; extractedZips?: string[] };
+  member?: TeamMemberData & { userId?: string };
+  client?: ClientData & { id?: string; marker?: string };
+  job?: JobData & { id?: string; number?: number; clientId?: string };
+  jobType?: { jobTypeId: string; name: string };
+  jobSource?: { jobSourceId: string; name: string };
+  /** Text of the note added to this tenant's fixture job. */
+  noteMarker?: string;
+}
+
+export type IsolationIdentity = 'shared' | 'admin' | 'single-tenant';
+
+export interface IsolationScenarioData {
+  tenants: Partial<Record<IsolationTenantKey, IsolationTenantData>>;
+  sharedPhone?: string;
+  /** Who is acting and which franchisee they have selected. */
+  viewer?: { identity: IsolationIdentity; own: IsolationTenantKey };
+  /** Totals captured before activity in the other franchisee. */
+  baseline?: Record<string, unknown>;
+  callerEntry?: { entryId: string; phone: string; type: 'dnd' | 'blocked'; owner: IsolationTenantKey };
 }
 
 /** Scenario data shared between steps (instead of module-level globals). */
@@ -36,6 +65,7 @@ export interface ScenarioData {
   technician?: { userId: string; name: string; email: string };
   client?: ClientData & { id?: string };
   job?: JobData & { id?: string; number?: number };
+  isolation?: IsolationScenarioData;
   apiResponse?: { status: number; body: any; ms: number };
   [k: string]: unknown;
 }
@@ -54,6 +84,8 @@ export class CommonWorld extends World {
   role: Role = 'admin';
   franchiseeId = '';
   scenarioId = '';
+  /** Screen recording + per-step screenshots for bug reports (see support/evidence.ts). */
+  evidence?: EvidenceRecorder;
   readonly memory = MemoryGraph.instance();
   readonly network = new NetworkRecorder(this.memory);
   readonly baselines = new BaselineStore();
@@ -61,10 +93,17 @@ export class CommonWorld extends World {
   readonly utils = utils;
   readonly constants = constants;
   readonly data: ScenarioData = {};
-  readonly created: Created = { serviceAreaIds: [], clientIds: [], jobIds: [], userIds: [], userSnapshots: new Map() };
+  readonly created: Created = {
+    serviceAreaIds: [],
+    clientIds: [],
+    jobIds: [],
+    userIds: [],
+    userSnapshots: new Map(),
+    tenantResources: [],
+  };
   readonly heals: HealEvent[] = [];
   private pageCache = new Map<PageKey, BasePage>();
-  private apiCache = new Map<Role, SndApi>();
+  private apiCache = new Map<string, SndApi>();
 
   constructor(options: IWorldOptions) {
     super(options);
@@ -109,13 +148,35 @@ export class CommonWorld extends World {
     return api;
   }
 
+  async apiForFranchisee(role: Role, franchiseeId: string): Promise<SndApi> {
+    if (!franchiseeId) throw new Error('A franchisee ID is required for a tenant-scoped API client');
+    const key = `${role}:${franchiseeId}`;
+    if (!this.apiCache.has(key)) {
+      const base = await this.api(role);
+      const client = base.franchiseeId === franchiseeId ? base.client : await base.client.forFranchisee(franchiseeId);
+      this.apiCache.set(key, client === base.client ? base : new SndApi(client));
+    }
+    return this.apiCache.get(key)!;
+  }
+
+  /** API client for a non-role login (Super Admin, single-franchisee user), optionally scoped to a franchisee. */
+  async apiForLogin(key: string, email: string, password: string, franchiseeId?: string): Promise<SndApi> {
+    const cacheKey = `login:${key}:${franchiseeId ?? ''}`;
+    if (!this.apiCache.has(cacheKey)) {
+      const base = await ApiClient.loginWith(key, email, password);
+      const client = franchiseeId && base.franchiseeId !== franchiseeId ? await base.forFranchisee(franchiseeId) : base;
+      this.apiCache.set(cacheKey, new SndApi(client));
+    }
+    return this.apiCache.get(cacheKey)!;
+  }
+
   async newContext(storageState?: string) {
     this.context = await CommonWorld.browser.newContext({
       baseURL: ENV.baseUrl,
       viewport: { width: 1440, height: 900 },
       timezoneId: process.env.TZ,
       storageState,
-      recordVideo: process.env.VIDEO === 'true' ? { dir: `${ENV.paths.reports}/videos` } : undefined,
+      recordVideo: process.env.VIDEO === 'true' || evidenceEnabled ? { dir: `${ENV.paths.reports}/videos`, size: VIDEO_SIZE } : undefined,
     });
     // tsx/esbuild adds __name() helpers to functions we serialise into page.evaluate
     await this.context.addInitScript({ content: 'window.__name = window.__name || ((f) => f);' });
@@ -128,7 +189,8 @@ export class CommonWorld extends World {
   }
 
   async disposeApis() {
-    for (const a of this.apiCache.values()) await a.client.dispose();
+    const clients = new Set([...this.apiCache.values()].map((a) => a.client));
+    for (const client of clients) await client.dispose();
     this.apiCache.clear();
   }
 }

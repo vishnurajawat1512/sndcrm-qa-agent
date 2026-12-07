@@ -16,11 +16,15 @@ const common = {
   ...(retry > 0 ? { retry, retryTagFilter: '@flaky' } : {}),
 };
 
+// @wip: unfinished. @by-design: behaviour the team confirmed as intended (ticket closed as expected /
+// Not Required); kept for reference, run with --tags @by-design. @needs-2fa-user: needs a user with 2FA on.
+const skip = 'not @wip and not @by-design and not @needs-2fa-user';
+
 module.exports = {
-  default: { ...common, tags: 'not @wip' },
-  smoke: { ...common, tags: '@smoke and not @wip' },
-  ui: { ...common, tags: '@ui and not @wip' },
-  api: { ...common, tags: '@api and not @wip' },
-  regression: { ...common, tags: '@regression and not @wip' },
-  integrity: { ...common, tags: '@integrity and not @wip' },
+  default: { ...common, tags: skip },
+  smoke: { ...common, tags: `@smoke and ${skip}` },
+  ui: { ...common, tags: `@ui and ${skip}` },
+  api: { ...common, tags: `@api and ${skip}` },
+  regression: { ...common, tags: `@regression and ${skip}` },
+  integrity: { ...common, tags: `@integrity and ${skip}` },
 };

@@ -36,10 +36,53 @@ export class AppShell extends BasePage {
     return (await options.allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
   }
 
+  /** Like globalSearch, but an empty result is valid (used to prove something is NOT found). */
+  async globalSearchAllowingNone(term: string): Promise<string[]> {
+    await this.type(this.el.globalSearch, term);
+    await this.ctx.network.waitForIdle(this.page);
+    const options = this.page.getByRole('option');
+    await options.first().waitFor({ state: 'visible', timeout: TIMEOUT.visible }).catch(() => undefined);
+    return (await options.allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+  }
+
   async expectGlobalSearchResult(term: string, expected: string | RegExp) {
     const results = await this.globalSearch(term);
     const hit = results.some((r) => (typeof expected === 'string' ? r.includes(expected) : expected.test(r)));
     expect(hit, `"${expected}" not among global search results for "${term}":\n${results.join('\n')}`).toBe(true);
+  }
+
+  async switchFranchisee(currentName: string, currentRole: string, targetName: string, targetRole: string, targetId: string) {
+    const openNavigation = this.page.getByRole('button', { name: 'Open navigation menu', exact: true });
+    if (await openNavigation.isVisible()) await openNavigation.click();
+
+    const currentProfile = this.page.getByRole('button').filter({ hasText: currentName }).filter({ hasText: currentRole }).first();
+    await expect(currentProfile, `Current franchisee profile "${currentName}" (${currentRole})`).toBeVisible();
+    await currentProfile.click();
+
+    const dialog = this.page.getByRole('dialog');
+    const target = dialog.getByRole('button').filter({ hasText: targetName }).filter({ hasText: targetRole });
+    await expect(target, `Membership "${targetName}" (${targetRole}) must be available to this user`).toHaveCount(1);
+    // The app re-reads the session (/api/auth/me) after switching; a reload before that completes
+    // drops the user back on the login page, so wait for it before callers navigate.
+    const sessionApplied = this.page.waitForResponse(
+      (r) => r.url().includes('/api/auth/me') && r.request().method() === 'GET' && r.status() === 200,
+      { timeout: TIMEOUT.visible },
+    );
+    await target.click();
+    await this.page.waitForURL(new RegExp(`/${targetId}/dashboard(?:/|$)`), { timeout: TIMEOUT.visible });
+    await sessionApplied;
+
+    const reopenedNavigation = this.page.getByRole('button', { name: 'Open navigation menu', exact: true });
+    if (await reopenedNavigation.isVisible()) await reopenedNavigation.click();
+    const selectedProfile = this.page.getByRole('button').filter({ hasText: targetName }).filter({ hasText: targetRole }).first();
+    await expect(selectedProfile, `Selected franchisee profile "${targetName}" (${targetRole})`).toBeVisible();
+  }
+
+  async expectSelectedFranchisee(name: string, role: string) {
+    const openNavigation = this.page.getByRole('button', { name: 'Open navigation menu', exact: true });
+    if (await openNavigation.isVisible()) await openNavigation.click();
+    const selectedProfile = this.page.getByRole('button').filter({ hasText: name }).filter({ hasText: role }).first();
+    await expect(selectedProfile, `Selected franchisee profile "${name}" (${role})`).toBeVisible();
   }
 
   /** Franchisee id from the current URL (/<fid>/dashboard/...). */

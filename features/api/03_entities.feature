@@ -8,6 +8,7 @@ Feature: Service area, client and job lifecycle via API
   Scenario: Service area is created with the Los Angeles timezone
     Then the service area should be returned by name with timezone "America/Los_Angeles"
 
+  # Open bug SCRUM-477 (1 Dec 2026): a duplicate mobile number is accepted.
   Scenario: Client mobile number must be unique
     When I create a client via the API with a unique mobile number
     And I create another client via the API with the same mobile number

@@ -51,6 +51,21 @@ export class SndApi {
     return (await this.serviceAreas(name)).find((s) => s.name === name);
   }
 
+  /**
+   * Polygon geometry for one service area. Uses an explicit selection because the generic query's
+   * self-heal excludes Coordinate fields when legacy records return null latitude/longitude.
+   */
+  async serviceAreaGeometry(name: string) {
+    const r = await this.client.query<{ serviceAreas: any[] }>(
+      'getServiceAreasByFranchiseeId',
+      { franchiseeId: this.franchiseeId, search: name, limit: 50 },
+      { select: 'serviceAreas { serviceAreaId name geoFenceType polygons { coordinates { lat lng } } }' },
+    );
+    return r.serviceAreas.find((s) => s.name === name) as
+      | { serviceAreaId: string; name: string; geoFenceType: string; polygons: { coordinates: { lat: number; lng: number }[] }[] }
+      | undefined;
+  }
+
   async serviceAreasForZip(postalCode: string) {
     const r = await this.client.query('getServiceAreasByPostalCode', { franchiseeId: this.franchiseeId, postalCode }, { depth: 2 });
     return (r.serviceAreas ?? r.data ?? []) as any[];
@@ -78,6 +93,27 @@ export class SndApi {
 
   async inviteMember(m: TeamMemberData) {
     return this.client.mutate('inviteUser', { input: m.toInviteInput(this.franchiseeId) }, { depth: 1 });
+  }
+
+  /** Creates an active subcontractor directly (what the Team page's "Add Subcontractor" does); inviteUser only creates a pending invite. */
+  async createSubcontractor(m: TeamMemberData) {
+    return this.client.mutate(
+      'createSubcontractor',
+      {
+        input: {
+          email: m.email,
+          firstName: m.firstName,
+          lastName: m.lastName,
+          phone: m.phone,
+          phoneCode: m.phoneCode,
+          franchiseeId: this.franchiseeId,
+          roleId: m.roleId,
+          callMasking: m.callMasking,
+          canBeAssignedToJobs: m.canBeAssignedToJobs,
+        },
+      },
+      { depth: 1 },
+    );
   }
 
   async updateMember(userId: string, input: Record<string, unknown>) {

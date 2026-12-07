@@ -19,4 +19,8 @@ export const jobDetailLocators = elements({
   itemsTab: { kind: 'tab', role: { role: 'button', name: /^Items/ } },
   paymentsTab: { kind: 'tab', role: { role: 'button', name: /^Payments/ } },
   attachmentsTab: { kind: 'tab', role: { role: 'button', name: /^Attachments/ } },
+  addPaymentButton: { kind: 'button', role: { role: 'button', name: 'Add Payment' }, integrity: false },
+  paymentAmountInput: { kind: 'input', css: '[role=dialog] input', role: { role: 'textbox', name: 'Amount' }, integrity: false },
+  paymentTypeSelect: { kind: 'combobox', css: '[role=dialog] button[role=combobox]', integrity: false },
+  chargeButton: { kind: 'button', role: { role: 'button', name: 'Charge' }, integrity: false },
 });

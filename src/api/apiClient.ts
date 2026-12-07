@@ -74,14 +74,26 @@ export class ApiClient {
   }
 
   static async login(role: Role, { fresh = false } = {}): Promise<ApiClient> {
-    const file = ApiClient.sessionFile(role);
+    const { email, password } = credentials(role);
+    return ApiClient.loginWith(role, email, password, { fresh });
+  }
+
+  /**
+   * Logs in any user (e.g. Super Admin or a single-franchisee isolation user) and caches the
+   * session under `.auth/<key>.session.json`, like the role logins.
+   */
+  static async loginWith(key: string, email: string, password: string, { fresh = false } = {}): Promise<ApiClient> {
+    if (!email || !password) throw new Error(`Missing credentials for "${key}" – set them in .env`);
+    const file = path.join(ENV.paths.auth, `${key}.session.json`);
     let session: Session | undefined;
     if (!fresh && fs.existsSync(file)) {
       const s: Session = JSON.parse(fs.readFileSync(file, 'utf8'));
-      if (Date.now() - s.savedAt < ENV.authCacheMinutes * 60_000) session = s;
+      // Reuse the token until it nearly expires: a fresh login costs an SMS code for 2FA accounts.
+      const exp = tokenExpiry(s.accessToken);
+      const fresh = exp ? exp - Date.now() > 10 * 60_000 : Date.now() - s.savedAt < ENV.authCacheMinutes * 60_000;
+      if (fresh && s.user?.email?.toLowerCase() === email.toLowerCase()) session = s;
     }
     if (!session) {
-      const { email, password } = credentials(role);
       let res = await ApiClient.rawLogin(email, password);
       // 10 logins per window; honour Retry-After (capped) instead of hammering the endpoint
       for (let attempt = 1; res.status === 429 && attempt <= 2; attempt++) {
@@ -90,20 +102,42 @@ export class ApiClient {
         await new Promise((r) => setTimeout(r, waitS * 1000 + 1000));
         res = await ApiClient.rawLogin(email, password);
       }
-      if (res.status !== 200 || !res.body?.accessToken) throw new ApiError(`Login failed for ${role}: HTTP ${res.status} ${JSON.stringify(res.body).slice(0, 200)}`, res);
+      if (res.status === 200 && !res.body?.accessToken && /2fa|mfa|otp|verif/i.test(JSON.stringify(res.body))) {
+        throw new ApiError(`Login for ${key} needs a 2FA code (the account has two-factor authentication on); a code was texted to its phone. Refresh .auth/${key}.session.json from a browser login instead of logging in from tests.`, res);
+      }
+      if (res.status !== 200 || !res.body?.accessToken) throw new ApiError(`Login failed for ${key}: HTTP ${res.status} ${JSON.stringify(res.body).slice(0, 200)}`, res);
       session = { accessToken: res.body.accessToken, franchiseeId: res.body.franchiseeId, user: res.body.user, savedAt: Date.now() };
       fs.mkdirSync(ENV.paths.auth, { recursive: true });
       fs.writeFileSync(file, JSON.stringify(session));
     }
     const ctx = await request.newContext({
       baseURL: ENV.apiUrl,
-      extraHTTPHeaders: { authorization: `Bearer ${session.accessToken}`, 'x-franchisee-id': session.franchiseeId, origin: ENV.baseUrl },
+      extraHTTPHeaders: {
+        authorization: `Bearer ${session.accessToken}`,
+        // Platform users (Super Admin) may have no selected franchisee
+        ...(session.franchiseeId ? { 'x-franchisee-id': session.franchiseeId } : {}),
+        origin: ENV.baseUrl,
+      },
     });
     return new ApiClient(ctx, session, MemoryGraph.instance());
   }
 
   get franchiseeId() {
     return this.session.franchiseeId;
+  }
+
+  /** Reuses the authenticated user while selecting one of their tenant memberships. */
+  async forFranchisee(franchiseeId: string): Promise<ApiClient> {
+    if (!franchiseeId) throw new Error('A franchisee ID is required for a scoped API client');
+    const ctx = await request.newContext({
+      baseURL: ENV.apiUrl,
+      extraHTTPHeaders: {
+        authorization: `Bearer ${this.session.accessToken}`,
+        'x-franchisee-id': franchiseeId,
+        origin: ENV.baseUrl,
+      },
+    });
+    return new ApiClient(ctx, { ...this.session, franchiseeId }, this.memory);
   }
 
   private track(op: string, status: number, ms: number, error?: boolean) {
@@ -194,5 +228,15 @@ export class ApiClient {
 
   async dispose() {
     await this.ctx.dispose();
+  }
+}
+
+/** `exp` (ms) of a JWT, if it has one. */
+function tokenExpiry(jwt: string): number | undefined {
+  try {
+    const exp = JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString()).exp;
+    return exp ? exp * 1000 : undefined;
+  } catch {
+    return undefined;
   }
 }

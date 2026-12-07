@@ -35,6 +35,7 @@ Feature: Clients
     Then the client should not be saved because the mobile number is required
 
   @negative
+  # Open bug SCRUM-477 (1 Dec 2026).
   Scenario: Mobile number must be unique
     Given a client already exists with a known mobile number
     And I open the "Client Form" page

@@ -108,7 +108,7 @@ export const JOBS_TABLE = { statusColumn: 2 } as const;
 export const TEXT = {
   /** Schedule job card aria-label separator between start and end time. */
   timeRangeSeparator: ' – ',
-  /** "Assign Team Member" options look like "Ashish Sarmah (3 left)". */
+  /** "Assign Team Member" options look like "Jane Doe (3 left)". */
   capacityHint: /\((\d+) left\)/,
   /** Matches US phone numbers in rendered text (masking checks). */
   phoneNumber: /(?:\+?1[\s-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/g,

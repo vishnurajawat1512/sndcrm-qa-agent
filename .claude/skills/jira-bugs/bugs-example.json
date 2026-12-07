@@ -1,0 +1,72 @@
+{
+  "project": "SCRUM",
+  "labels": ["qa", "crm", "job-scheduling"],
+  "environment": "SND CRM staging. Franchisee: Admin Franchisee. User: Admin1 SND CRM (Admin role). Found by the automated suite @crm-jobs (features/ui/crm/crm-job-scheduling.feature) on 16 Nov 2026.",
+  "bugs": [
+    {
+      "id": "override-no-reason",
+      "summary": "[Job Scheduling] Capacity override for a full technician does not ask for a reason",
+      "priority": "High",
+      "links": ["SCRUM-287"],
+      "steps": [
+        "Open Teams > a technician's profile and set Daily job assignment capacity to 0 (or fill the technician's day up to their capacity). Save Changes.",
+        "Open Jobs > Create Job and fill the client, job type, job source and service address.",
+        "Schedule the job on a day where that technician has no slots left.",
+        "In Assign Team Member, pick that technician (the picker shows '(full)').",
+        "The 'Daily limit full' dialog opens. Click 'Assign anyway'."
+      ],
+      "expected": "Overriding the daily limit requires the user to enter a reason, and the reason is saved with the assignment (SCRUM-287: 'override needs a reason').",
+      "actual": "The dialog only offers 'Choose another tech' and 'Assign anyway'. There is no reason field, and 'Assign anyway' assigns the technician immediately. The createJob/updateJob request sends overrideCapacity: true with no reason field.",
+      "notes": "The same dialog is used when reassigning from the job page and for bulk assignment.",
+      "evidence": ["docs/crm/evidence/override-no-reason.png"]
+    },
+    {
+      "id": "drag-drop",
+      "summary": "[Job Scheduling] Jobs cannot be rescheduled by drag and drop on the Schedule",
+      "priority": "High",
+      "links": [],
+      "steps": [
+        "Open Schedule and switch to Week view.",
+        "Go to the week of a scheduled job (e.g. a job on Thu 19 Nov at 8:00 AM).",
+        "Drag the job block two hours down (to 10:00 AM), or to the next day's column, and release.",
+        "Reopen the job, or check it in the Jobs list."
+      ],
+      "expected": "The job moves to the new time/day and its schedule is saved (checklist: 'Schedule: day and week views, drag-and-drop reschedule').",
+      "actual": "The job block does not move and no update is saved; the job keeps its original time. Day view behaves the same, and Month view events cannot be dragged either. The Week/Day grid has no drag handling, and the Month calendar is not editable.",
+      "notes": "",
+      "evidence": ["docs/crm/evidence/drag-drop-not-rescheduling.png"]
+    },
+    {
+      "id": "no-technician",
+      "summary": "[Job Scheduling] Book Job creates a job without a technician although 'Assign Team Member' is required",
+      "priority": "Medium",
+      "links": [],
+      "steps": [
+        "Open Jobs > Create Job.",
+        "Fill the client (first name, last name, phone), job type, job source, service address (the service location is auto-selected) and the schedule.",
+        "Leave 'Assign Team Member *' empty.",
+        "Click Create Job."
+      ],
+      "expected": "The form blocks the save and asks for a team member, because the field is marked required (*).",
+      "actual": "The job is created with no technician assigned (examples: #3211, #3165) and the app opens the new job's page.",
+      "notes": "",
+      "evidence": ["docs/crm/evidence/job-booked-without-technician.png"]
+    },
+    {
+      "id": "typed-start-date",
+      "summary": "[Job Scheduling] Typing a start date on Book Job can leave the end date on the previous day",
+      "priority": "Medium",
+      "links": [],
+      "pendingRepro": true,
+      "steps": [
+        "Open Jobs > Create Job and choose a job type (e.g. Garage Repair, 2 h).",
+        "Type a future date into Start Date (e.g. 'Nov 19, 2026') instead of using the calendar, and press Enter.",
+        "Look at End Date."
+      ],
+      "expected": "End Date follows Start Date (start + job duration), as it does when the date is picked from the calendar.",
+      "actual": "Seen on 16 Nov 2026 (morning): End Date stayed on the original day (Nov 16) while Start Date showed Nov 19, so the job could be saved ending before it starts. Not reproducible on a retest the same evening.",
+      "notes": "Intermittent; may depend on the default start time or have been fixed by a later deploy.",
+      "evidence": []
+    }
+  ]
+}

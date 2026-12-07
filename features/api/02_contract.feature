@@ -25,6 +25,7 @@ Feature: GraphQL contract
       | team members  | userId, email, status                       |
 
   # Records holding null in fields the schema declares non-null break any client that selects them.
+  # Open bug SCRUM-478 (1 Dec 2026): Client.tags, Coordinate.latitude and User.username come back null.
   Scenario Outline: <list> never return null for non-nullable fields
     Then reading "<list>" should not return null for non-nullable fields
 

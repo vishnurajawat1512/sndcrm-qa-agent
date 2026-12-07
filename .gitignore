@@ -1,8 +1,9 @@
 node_modules/
 dist/
-reports/
+/reports/
 .auth/
 .env
 memory/*.json
 !memory/.gitkeep
 test-results/
+.tmp-probe/

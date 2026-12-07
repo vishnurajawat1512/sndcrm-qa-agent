@@ -6,7 +6,7 @@ XPaths, self-heal broken locators, verify pages against requirement checklists, 
 scenarios to run from a persistent memory graph.
 
 ```
-features/            Gherkin – ui/ (business flows) and api/ (auth, contract, entities)
+features/            Gherkin – ui/, api/, and isolation/ (cross-franchisee scenarios)
 requirements/        Plain-text page checklists verified by the agent (*.req.md)
 src/
   pages/             One folder per UI page (see "Page objects" below)
@@ -21,6 +21,7 @@ src/
     constants.ts     Timeouts, routes, UI messages, selectors and business rules – re-exported by
                      commonWorld.ts and available in steps as `this.constants`
     payloadBuilder.ts  Builders for service area / team member / client / job (UI + API)
+    isolation.ts       Staging guard, tenant role labels and geometry assertions
     utils.ts         Unique names & phones, UI date/time formats, retry, money helpers
     hooks.ts         Browser lifecycle, screenshots/traces, memory recording, API cleanup
   api/               ApiClient (REST + schema-driven GraphQL) and SndApi domain calls
@@ -45,6 +46,12 @@ cp .env.example .env      # fill in credentials, TEST_TECHNICIAN
 name). Scenarios temporarily add the test service area / job type / capacity to that user and
 restore the original settings afterwards.
 
+Cross-franchisee scenarios are staging-only. Configure `ISOLATION_TENANT_A_ID/NAME/ROLE` and
+`ISOLATION_TENANT_B_ID/NAME/ROLE` in `.env` for one shared user who has different roles in A and B.
+The suite also requires that `DISPATCH_EMAIL` and `MANAGER_EMAIL` identify that same user.
+Isolation tests stop before making changes unless both configured URLs exactly match the staging
+origins in `.env.example`.
+
 ## Running
 
 | Command | What |
@@ -56,6 +63,7 @@ restore the original settings afterwards.
 | `npm run baseline:update` | Re-record text/logo baselines after an intended UI change |
 | `npm run test:headed` | Watch the browser |
 | `npx cucumber-js --tags "@job and not @wip"` | Any tag expression |
+| `npx cucumber-js --tags "@isolation and not @single-tenant-user"` | Staging-only cross-franchisee isolation suite (see `requirements/cross-franchisee-isolation.test-plan.md`) |
 
 Reports: `reports/cucumber-report.html`, traces for failures in `reports/traces/`
 (`npx playwright show-trace <zip>`), visual diffs in `reports/visual/`, healed locators in

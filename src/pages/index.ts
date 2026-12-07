@@ -16,6 +16,8 @@ import { ServiceAreaFormPage } from './serviceAreaForm/ServiceAreaFormPage';
 import { ServiceAreasPage } from './serviceAreas/ServiceAreasPage';
 import { TeamPage } from './team/TeamPage';
 import { TimesheetsPage } from './timesheets/TimesheetsPage';
+import { TwoFactorPage } from './twoFactor/TwoFactorPage';
+import { SuperAdminPage } from './superAdmin/SuperAdminPage';
 
 /**
  * Registry of every page object – used by the commonWorld and by the MCP agent.
@@ -39,6 +41,8 @@ export const PAGES = {
   messaging: MessagingPage,
   calls: CallsPage,
   reports: ReportsPage,
+  twoFactor: TwoFactorPage,
+  superAdmin: SuperAdminPage,
 };
 
 export type PageKey = keyof typeof PAGES;

@@ -72,7 +72,7 @@ export class JobFormPage extends BasePage {
     await this.chooseOption(this.el.teamMemberSelect, name);
   }
 
-  /** Options in "Assign Team Member", e.g. "Ashish Sarmah (3 left)". */
+  /** Options in "Assign Team Member", e.g. "Jane Doe (3 left)". */
   async teamMemberOptions(): Promise<string[]> {
     await this.click(this.el.teamMemberSelect);
     const opts = this.page.getByRole('option');
@@ -80,6 +80,16 @@ export class JobFormPage extends BasePage {
     const texts = await opts.allInnerTexts();
     await this.page.keyboard.press('Escape');
     return texts.map((t) => t.trim());
+  }
+
+  /** "Daily limit full" warning shown when the chosen technician has no capacity left that day. */
+  get dailyLimitDialog() {
+    return this.page.getByRole('alertdialog', { name: 'Daily limit full' });
+  }
+
+  /** The technician currently shown in "Assign Team Member" (empty when none). */
+  async selectedTeamMember() {
+    return (await this.text(this.el.teamMemberSelect)).trim();
   }
 
   /** Clicks "Create Job" without waiting for a job page – used for validation checks. */
